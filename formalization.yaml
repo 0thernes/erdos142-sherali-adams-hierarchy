@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# SPDX-License-Identifier: Apache-2.0
+version: v0.4
+project:
+  name: Sharpened Round-3/4/5 Sherali-Adams World Records for 3-AP and 4-AP Hypergraphs via Balanced Bitmask-Trie
+    Folner Duals in Zero-Mathlib Lean 4
+  description: 'Zero-Mathlib Lean 4.35.0 formalization of a generalized k-AP Folner dual engine with depth-<=25
+    balanced binary-tree PatTrie.merge proving: SA_4(H_3) <= 4/11 (W=10); new global record SA_4(H_3)
+    <= 1433356432890/4041408290909 ~= 0.354668 (W=12, slashing 43.65% of remaining gap vs 63/166); new
+    global record exact zero-residue SA_3(H_4) <= 49818634/91617835 ~= 0.543766 (W=12, slashing 59.47%
+    of remaining gap vs 2589/4642); and world-first certified windows SA_5(H_3) in [12/43, 0.354668] and
+    SA_4(H_4) in [63/136, 0.543766] via general all-(k,r) Rook-board lower bounds and round monotonicity.
+    6 Palomar targets verified across five independent Lean 4.35.0 kernels.'
+  authors:
+  - 'Alexander Stephen Donahue (ORCID: 0009-0006-8168-9648, GitHub: 0thernes)'
+  responsible_maintainers:
+  - Alexander Stephen Donahue (@0thernes)
+  license: Apache-2.0
+classification:
+  arxiv:
+  - math.CO
+  - math.OC
+  - cs.CC
+  - cs.LO
+  msc2020:
+  - 11B25
+  - 90C05
+  - 68Q17
+  - 03B35
+  - 68V15
+sources:
+- title: 'Shattering Sherali-Adams Upper Bounds on k-AP Hypergraphs: SA_4(H_3) <= 0.354668, Exact Zero-Residue
+    SA_3(H_4) <= 49818634/91617835, and First Certified Windows for SA_5(H_3) and SA_4(H_4)'
+  authors:
+  - Alexander Stephen Donahue
+  id: https://github.com/0thernes/erdos142-sherali-adams-hierarchy
+  type: original-proof
+  relationship: other
+  author_endorsement: participated
+  note: 'Original zero-Mathlib Lean 4.35.0 formalization and AMS-LaTeX preprint (not externally peer reviewed);
+    Erdos Problem #142 remains open.'
+status:
+  scope: '6 Palomar-isolated zero-Mathlib Lean 4.35.0 theorems verified across five independent kernels
+    (lean, leanchecker, leanchecker-paranoid, con-leche, con-ron, nanoda_bin); Erdos Problem #142 remains
+    open.'
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: &id001
+  - propext
+  - Classical.choice
+  - Quot.sound
+  main_results:
+  - declaration: SAHierarchy.Palomar.sa4_H3_upper_4_over_11
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: SAHierarchy.Palomar.sa4_H3_world_record_W12
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: SAHierarchy.Palomar.sa5_H3_first_certified_window
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: SAHierarchy.Palomar.sa3_H4_world_record_W12
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: SAHierarchy.Palomar.sa4_H4_first_certified_window
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+  - declaration: SAHierarchy.Palomar.sa_world_records_strict_separation
+    file: Solution.lean
+    sorry_count: 0
+    axioms: *id001
+    comparator_config: comparator.json
+automation:
+  methods:
+  - method: manual
+    prompting_notes: Alexander Stephen Donahue directed problem selection, mathematical frontier targeting,
+      independent verification criteria, falsification controls, and manuscript review.
+  - method: agent
+    models:
+    - Gemini (Antigravity)
+    - Claude / Codex (local agentic workflows)
+    framework: Antigravity
+    tool_setup: Zero-Mathlib Lean 4.35.0, five independent kernel checkers (lean, leanchecker, leanchecker-paranoid,
+      con-leche, con-ron, nanoda_bin), exact Python/C++20 oracles, Tectonic AMS-LaTeX.
+  notes: AI-assisted research and formalization under human direction; every headline theorem is independently
+    verified across five operational Lean 4.35.0 kernels with zero sorry and zero custom axioms.
+review:
+  status: self-assessed
+  notes: Not externally peer reviewed. Independently verified across five operational Lean 4.35.0 kernels
+    (lean, leanchecker --fresh, leanchecker-paranoid --fresh, leanexport -> con-leche --verified, con-ron
+    --verified, nanoda_bin), exact Challenge/Solution signature match, live negative tamper tests, and
+    independent Python/C++20 oracles. (Bundled lean4lean returns incompatible header on Lean 4.35.0 module
+    .olean files and is recorded as N/A.)

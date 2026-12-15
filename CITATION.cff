@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this formalization or white paper, please cite it as below."
+type: software
+title: "Shattering Sherali-Adams Upper Bounds on k-AP Hypergraphs: SA_4(H_3) <= 0.354668, Exact Zero-Residue SA_3(H_4) <= 49818634/91617835, and First Certified Windows for SA_5(H_3) and SA_4(H_4)"
+version: "1.0.0"
+date-released: "2026-12-14"
+license: Apache-2.0
+authors:
+  - family-names: "Donahue"
+    given-names: "Alexander Stephen"
+    affiliation: "Independent Researcher, Spokane, Washington, USA"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    email: "0_0@0thernes.art"
+repository-code: "https://github.com/0thernes/erdos142-sherali-adams-hierarchy"
+keywords:
+  - "Erdos Problem 142"
+  - "Lean 4"
+  - "zero-Mathlib"
+  - "Palomar"
+  - "combinatorial number theory"

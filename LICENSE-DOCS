@@ -1,0 +1,26 @@
+Creative Commons Attribution 4.0 International (CC-BY-4.0)
+
+Copyright (c) 2026 Alexander Stephen Donahue
+Independent Researcher, Spokane, Washington, USA
+ORCID: 0009-0006-8168-9648
+
+All manuscripts (`paper/main.tex`, `paper/main.pdf`, `paper/refs.bib`),
+documentation (`README.md`, `CLAIMS.md`, `STATEMENT_FIDELITY.md`,
+`LIMITATIONS.md`, `REPLICATION.md`), and research reports in this package
+are licensed under the Creative Commons Attribution 4.0 International License
+(CC-BY-4.0).
+
+You are free to:
+- Share: copy and redistribute the material in any medium or format.
+- Adapt: remix, transform, and build upon the material for any purpose,
+  even commercially.
+
+Under the following terms:
+- Attribution: You must give appropriate credit to Alexander Stephen Donahue
+  (ORCID: 0009-0006-8168-9648), provide a link to the license, and indicate
+  if changes were made.
+
+Full legal text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Note: All Lean 4 source code, Python scripts, and C++20 verification code
+in this package are separately licensed under the Apache License 2.0 (`LICENSE`).

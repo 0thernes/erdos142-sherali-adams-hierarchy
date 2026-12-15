@@ -1,0 +1,80 @@
+[
+  {
+    "name": "1. Primary Lean 4.35.0 kernel (lake build)",
+    "ok": true,
+    "rc": 0,
+    "seconds": 0.31
+  },
+  {
+    "name": "1b. Verbatim #print axioms audit (lean VerifyAxioms.lean)",
+    "ok": true,
+    "rc": 0,
+    "seconds": 0.81
+  },
+  {
+    "name": "Axiom Policy Audit (<= [propext, Classical.choice, Quot.sound])",
+    "ok": true,
+    "rc": 0,
+    "seconds": 0.0
+  },
+  {
+    "name": "Static Hygiene Scan",
+    "ok": true,
+    "rc": 0,
+    "seconds": 0.0
+  },
+  {
+    "name": "2. leanchecker --fresh Solution",
+    "ok": true,
+    "rc": 0,
+    "seconds": 123.49
+  },
+  {
+    "name": "3. leanchecker-paranoid --fresh Solution",
+    "ok": true,
+    "rc": 0,
+    "seconds": 135.83
+  },
+  {
+    "name": "4. lean4lean --fresh Solution",
+    "ok": false,
+    "rc": 1,
+    "seconds": 0.91
+  },
+  {
+    "name": "5a. leanexport Solution",
+    "ok": true,
+    "rc": 0,
+    "seconds": 20.49
+  },
+  {
+    "name": "5b. con-leche --verified Solution.export",
+    "ok": true,
+    "rc": 0,
+    "seconds": 68.45
+  },
+  {
+    "name": "6. con-ron --verified Solution.export",
+    "ok": true,
+    "rc": 0,
+    "seconds": 39.84
+  },
+  {
+    "name": "7. nanoda_bin Solution.export",
+    "ok": true,
+    "rc": 0,
+    "seconds": 117.25
+  },
+  {
+    "name": "Challenge/Solution Exact Signature Match",
+    "ok": true,
+    "rc": 0,
+    "seconds": 0.0
+  },
+  {
+    "name": "Negative Tamper Test (False Bound Rejected)",
+    "ok": true,
+    "rc": 1,
+    "seconds": 0.0
+  }
+]

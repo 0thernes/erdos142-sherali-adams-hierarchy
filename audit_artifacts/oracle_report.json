@@ -1,0 +1,51 @@
+{
+  "pillar": "04_SA3_and_BoundedDiff",
+  "checks": [
+    {
+      "file": "sa4_exact_cert_W10.json",
+      "k": 3,
+      "r": 4,
+      "W": 10,
+      "sym_templates": 116,
+      "ratio": "4/11",
+      "decimal": 0.3636363636,
+      "pos_groups": 0,
+      "neg_groups": 17,
+      "ok": true
+    },
+    {
+      "file": "exact_sa4_h3_W12.json",
+      "k": 3,
+      "r": 4,
+      "W": 12,
+      "sym_templates": 212,
+      "ratio": "1433356432890/4041408290909",
+      "decimal": 0.3546675638,
+      "pos_groups": 0,
+      "neg_groups": 56,
+      "ok": true
+    },
+    {
+      "file": "exact_sa3_h4_W12.json",
+      "k": 4,
+      "r": 3,
+      "W": 12,
+      "sym_templates": 200,
+      "ratio": "49818634/91617835",
+      "decimal": 0.5437656762,
+      "pos_groups": 0,
+      "neg_groups": 0,
+      "ok": true
+    },
+    {
+      "name": "rook_bounds_and_gap_reductions",
+      "ok": true,
+      "rook_SA4_H3": "10/31",
+      "rook_SA5_H3": "12/43",
+      "rook_SA3_H4": "39/73",
+      "rook_SA4_H4": "63/136",
+      "SA4_H3_gap_slash_pct": 43.65,
+      "SA3_H4_gap_slash_pct": 59.47
+    }
+  ]
+}

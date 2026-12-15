@@ -1,0 +1,6 @@
+'SAHierarchy.Palomar.sa4_H3_upper_4_over_11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SAHierarchy.Palomar.sa4_H3_world_record_W12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SAHierarchy.Palomar.sa5_H3_first_certified_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SAHierarchy.Palomar.sa3_H4_world_record_W12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SAHierarchy.Palomar.sa4_H4_first_certified_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SAHierarchy.Palomar.sa_world_records_strict_separation' does not depend on any axioms

@@ -1,0 +1,19 @@
+name = "sa_hierarchy_records"
+version = "1.0.0"
+defaultTargets = ["SAHierarchy", "Solution", "VerifyAxioms"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "SAHierarchy"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "VerifyAxioms"

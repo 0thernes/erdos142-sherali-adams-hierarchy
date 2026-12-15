@@ -1,0 +1,37 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{1}
+
+\bibitem{BloomErdos142}
+Thomas~F. Bloom, \emph{Erd{\H{o}}s {P}roblem \#142},
+  \url{https://www.erdosproblems.com/142}, 2026.
+
+\bibitem{ErdosTuran1936}
+P.~Erd\H{o}s and P.~Tur\'an, \emph{On some sequences of integers}, Journal of
+  the London Mathematical Society \textbf{11} (1936), 261--264.
+
+\bibitem{KelleyMeka2023}
+Zander Kelley and Raghu Meka, \emph{Strong bounds for 3-progressions},
+  Proceedings of the 64th Annual IEEE Symposium on Foundations of Computer
+  Science (FOCS) (2023), 933--973, arXiv:2302.05537.
+
+\bibitem{Roth1953}
+Klaus~F. Roth, \emph{On certain sets of integers}, Journal of the London
+  Mathematical Society \textbf{28} (1953), 104--109.
+
+\bibitem{SheraliAdams1990}
+Hanif~D. Sherali and Warren~P. Adams, \emph{A hierarchy of relaxations between
+  the continuous and convex hull representations for zero-one programming
+  problems}, SIAM Journal on Discrete Mathematics \textbf{3} (1990), no.~3,
+  411--430.
+
+\bibitem{Szemeredi1975}
+Endre Szemer\'edi, \emph{On sets of integers containing no $k$ elements in
+  arithmetic progression}, Acta Arithmetica \textbf{27} (1975), 199--245.
+
+\end{thebibliography}

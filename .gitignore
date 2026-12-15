@@ -1,0 +1,15 @@
+.lake/
+*.exe
+*.o
+*.olean
+*.ilean
+*.export
+__pycache__/
+*.pyc
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.blg
+paper/*.fls
+paper/*.fdb_latexmk
+audit_artifacts/pages/

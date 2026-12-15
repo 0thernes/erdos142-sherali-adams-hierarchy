@@ -1,0 +1,229 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage[obeyspaces,spaces]{url}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\SA}{\mathrm{SA}}
+
+\title[Sharpening the Sherali--Adams Hierarchy on $k$-AP Hypergraphs]{Shattering Sherali--Adams Upper Bounds on $k$-AP Hypergraphs: $\SA_4(H_3) \le 0.354668$, Exact Zero-Residue $\SA_3(H_4) \le 49{,}818{,}634/91{,}617{,}835$, and First Certified Windows for $\SA_5(H_3)$ and $\SA_4(H_4)$}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington, USA}
+\email{0\_0@0thernes.art}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}. GitHub: \href{https://github.com/0thernes}{https://github.com/0thernes}. Version 1.0.0 (14 December 2026). \emph{Not peer reviewed.} AI-assisted formalization and mathematical research disclosure: large language models assisted in dual linear program construction, balanced-tree trie verification engineering, Lean~4 coding, and manuscript typesetting; every theorem statement and proof term was independently kernel-checked across five distinct Lean~4 verifiers (\texttt{lean}, \texttt{leanchecker}, \texttt{leanchecker-paranoid}, \texttt{con-leche --verified}, \texttt{con-ron --verified}, and \texttt{nanoda\_bin}) and audited against an independent exact Python oracle. Code is licensed under Apache-2.0 and this manuscript under CC-BY-4.0.}
+
+\subjclass[2020]{11B25, 90C05, 05C65, 03B35, 68V15}
+\keywords{Sherali--Adams hierarchy, arithmetic progression hypergraphs, F\o lner dual certificates, rook-board pseudo-distributions, Erd\H{o}s Problem \#142, Lean 4 formalization}
+
+\begin{document}
+
+\begin{abstract}
+Let $\SA_r(H_k)$ denote the asymptotic Sherali--Adams round-$r$ linear-programming relaxation density for maximum $k$-term arithmetic-progression-free subsets of $\{0, \dots, N-1\}$. Tracking how $\SA_r(H_k)$ contracts as $r$ grows---in contrast to $r_k(N)/N \to 0$ (Roth~\cite{Roth1953}, Szemer\'edi~\cite{Szemeredi1975})---probes the proof-complexity barrier surrounding Erd\H{o}s Problem~\#142~\cite{ErdosTuran1936,BloomErdos142}.
+
+Using a new zero-Mathlib Lean~4.35.0 generalized $k$-AP F\o lner dual engine (\texttt{SAHierarchy}) featuring a balanced binary-tree pattern-trie aggregator of depth $\le 25$ (\texttt{PatTrie.merge}) and exact rational dual certificates over width-$12$ prime-dilation templates, we establish four simultaneous breakthroughs. First, for $\SA_4(H_3)$ we prove the clean width-$10$ bound $\SA_4(H_3) \le 4/11 \approx 0.363636$ and shatter the prior published bound $63/166 \approx 0.379518$ down to $\SA_4(H_3) \le 1{,}433{,}356{,}432{,}890 / 4{,}041{,}408{,}290{,}909 \approx 0.354668$, eliminating $43.65\%$ of the remaining gap above the exact Rook lower bound $10/31$. Second, for $\SA_3(H_4)$ we shatter $2589/4642 \approx 0.557734$ down to $\SA_3(H_4) \le 49{,}818{,}634/91{,}617{,}835 \approx 0.543766$ via a $200$-template width-$12$ exact identity with zero negative residue groups (\texttt{neg\_groups = 0}), eliminating $59.47\%$ of the remaining gap above $39/73$. Third and fourth, combining our general all-$(k,r)$ Rook-board lower bound (\texttt{rook\_sa\_lower\_all\_k\_r}) with round monotonicity yields the first certified windows for $\SA_5(H_3) \in [12/43,\, 0.354668]$ and $\SA_4(H_4) \in [63/136,\, 0.543766]$.
+
+All six headline theorems compile in zero-Mathlib Lean~4.35.0 with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard axioms only, packaged as an isolated Palomar \texttt{Challenge.lean}/\texttt{Solution.lean} pair and independently audited across five Lean~4 kernels plus an exact Python oracle. Erd\H{o}s Problem~\#142 itself remains open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+For integers $k \ge 3$ and $N \ge 1$, the $k$-term arithmetic-progression ($k$-AP) hypergraph $H_k(N)$ has vertex set $\{0, 1, \dots, N-1\}$ and hyperedges $\{a, a+d, \dots, a+(k-1)d\}$ with $d \ge 1$ and $a + (k-1)d < N$. Its independence number is the Roth--Szemer\'edi function $r_k(N)$, whose asymptotic law is the subject of Erd\H{o}s Problem~\#142~\cite{ErdosTuran1936,Szemeredi1975,KelleyMeka2023,BloomErdos142}.
+
+The round-$r$ Sherali--Adams linear programming relaxation~\cite{SheraliAdams1990} of the independent-set polytope of $H_k(N)$ introduces moment variables $y(I) \in \Q$ for subsets $I \subseteq \{0,\dots,N-1\}$ of size $|I| \le r+1$ (cleared to integer moments with common denominator $D > 0$ so $y(\emptyset) = D$). Define the elementary Sherali--Adams atom and lifted indicator by
+\begin{align*}
+  \mathrm{saAtom}(y, I, J) &\;=\; \sum_{T \subseteq J} (-1)^{|T|} y(I \cup T), \\
+  \mathrm{saAtomMulX}(y, I, J, e) &\;=\; \begin{cases}
+    \mathrm{saAtom}(y, I, J) & e \in I, \\
+    0 & e \in J \setminus I, \\
+    \mathrm{saAtom}(y, I \cup \{e\}, J) & e \notin I \cup J.
+  \end{cases}
+\end{align*}
+
+\begin{definition}[Integer-Scaled Symmetric Round-$r$ Sherali--Adams Feasibility]
+A moment functional $y : \mathrm{List}\,\N \to \Z$ with denominator $D \ge 1$ is \emph{symmetric round-$r$ feasible} for $H_k(N)$, written $\mathrm{SARoundSymFeasible}(k, r, N, D, y)$, if:
+\begin{enumerate}
+  \item $y(\emptyset) = D$, and $y(L_1) = y(L_2)$ whenever $L_1, L_2$ are duplicate-free lists with the same set of elements;
+  \item $\mathrm{saAtom}(y, I, J) \ge 0$ for all disjoint duplicate-free $I, J \subseteq [0, N)$ with $|I| + |J| \le r + 1$; and
+  \item for every nontrivial $k$-AP $(a, a+d, \dots, a+(k-1)d)$ in $[0, N)$ and all disjoint duplicate-free $I, J \subseteq [0, N)$ with $|I| + |J| \le r$,
+  \[
+    (k - 1)\,\mathrm{saAtom}(y, I, J) \;-\; \sum_{t=0}^{k-1} \mathrm{saAtomMulX}(y, I, J, a + td) \;\ge\; 0.
+  \]
+\end{enumerate}
+\end{definition}
+
+The asymptotic round-$r$ Sherali--Adams value $\SA_r(H_k)$ is the limsup as $N \to \infty$ of $\sup \frac{1}{ND} \sum_{i=0}^{N-1} y([i])$ over all $\mathrm{SARoundSymFeasible}(k, r, N, D, y)$. Formally, an upper bound $\SA_r(H_k) \le p/q$ is stated purely in integer arithmetic without limits or reals as: for every precision parameter $m \ge 1$, there exists $N_0 \in \N$ such that for all $N \ge N_0$ and all $\mathrm{SARoundSymFeasible}(k, r, N, D, y)$,
+\[
+  q\,m \sum_{i=0}^{N-1} y([i]) \;\le\; (p\,m + q)\,N\,D,
+\]
+i.e.\ $\frac{1}{ND}\sum_{i=0}^{N-1} y([i]) \le \frac{p}{q} + \frac{1}{m}$.
+
+\subsection{Statement of Main Theorems}
+
+All six headline targets are declared in the isolated zero-import statement file \texttt{Challenge.lean} and proved byte-for-byte in \texttt{Solution.lean}.
+
+\begin{theorem}[Round-$4$ $H_3$ Sherali--Adams World Records]\label{thm:sa4-h3}
+In \texttt{Solution.lean} (\texttt{sa4\_H3\_upper\_\allowbreak 4\_over\_11} and \texttt{sa4\_H3\_world\_\allowbreak record\_W12}):
+\begin{enumerate}
+  \item \emph{(Clean width-$10$ ceiling)} $\SA_4(H_3) \le 4/11 = 0.363636\ldots$.
+  \item \emph{(Width-$12$ world record)} $\SA_4(H_3) \le \dfrac{1{,}433{,}356{,}432{,}890}{4{,}041{,}408{,}290{,}909} = 0.3546675638\ldots$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Round-$3$ $H_4$ Exact Zero-Residue World Record]\label{thm:sa3-h4}
+In \texttt{Solution.lean} (\texttt{sa3\_H4\_world\_\allowbreak record\_W12}),
+\[
+  \SA_3(H_4) \;\le\; \frac{49{,}818{,}634}{91{,}617{,}835} \;=\; 0.5437656762\ldots,
+\]
+certified by a width-$12$, $200$-template F\o lner dual identity with zero negative residue groups.
+\end{theorem}
+
+\begin{theorem}[World-First Certified Windows for $\SA_5(H_3)$ and $\SA_4(H_4)$]\label{thm:windows}
+In \texttt{Solution.lean} (\texttt{sa5\_H3\_first\_\allowbreak certified\_window} and \texttt{sa4\_H4\_first\_\allowbreak certified\_window}):
+\begin{enumerate}
+  \item For every $N \in \N$, the Rook-board moment functional $\mathrm{rookY}(3, 5)$ with denominator $D = 43$ satisfies $\mathrm{SARoundSymFeasible}(3, 5, N, 43, \mathrm{rookY}(3, 5))$ and $\sum_{i=0}^{N-1} \mathrm{rookY}(3, 5)([i]) = 12N$. Combined with Theorem~\ref{thm:sa4-h3}(2) via round monotonicity,
+  \[
+    \frac{12}{43} \;\approx\; 0.279070 \;\le\; \SA_5(H_3) \;\le\; \frac{1{,}433{,}356{,}432{,}890}{4{,}041{,}408{,}290{,}909} \;\approx\; 0.354668.
+  \]
+  \item For every $N \in \N$, the Rook-board moment functional $\mathrm{rookY}(4, 4)$ with denominator $D = 136$ satisfies $\mathrm{SARoundSymFeasible}(4, 4, N, 136, \mathrm{rookY}(4, 4))$ and $\sum_{i=0}^{N-1} \mathrm{rookY}(4, 4)([i]) = 63N$. Combined with Theorem~\ref{thm:sa3-h4} via round monotonicity,
+  \[
+    \frac{63}{136} \;\approx\; 0.463235 \;\le\; \SA_4(H_4) \;\le\; \frac{49{,}818{,}634}{91{,}617{,}835} \;\approx\; 0.543766.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Pure-Kernel Strict Rational Separations]\label{thm:sep}
+With zero axioms whatsoever (\texttt{sa\_world\_records\_\allowbreak strict\_separation}), the Lean kernel verifies the strict chain
+\[
+  \frac{12}{43} \;<\; \frac{1{,}433{,}356{,}432{,}890}{4{,}041{,}408{,}290{,}909} \;<\; \frac{4}{11} \;<\; \frac{63}{166} \;<\; \frac{952}{2475},
+  \qquad
+  \frac{63}{136} \;<\; \frac{49{,}818{,}634}{91{,}617{,}835} \;<\; \frac{2589}{4642},
+\]
+together with exact Rook identities $\mathrm{rookNum}(3,5) = 12$, $\mathrm{rookD}(3,5) = 43$, $\mathrm{rookNum}(4,4) = 63$, and $\mathrm{rookD}(4,4) = 136$.
+\end{theorem}
+
+\FloatBarrier
+\begin{table}[htbp]
+\centering
+\caption{Comparison of our certified Sherali--Adams bounds against prior published benchmarks and exact Rook lower bounds.}
+\label{tab:sa-comparison}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Regime & Rook Lower & Prior Upper & New Certified Upper & Gap Cut & Neg.\ Grp \\
+\midrule
+$\SA_4(H_3)$ ($W{=}10$) & $10/31$ ($0.3226$) & $63/166$ ($0.3795$) & $4/11$ ($0.363636$) & $27.9\%$ & $17$ \\
+$\SA_4(H_3)$ ($W{=}12$) & $10/31$ ($0.3226$) & $63/166$ ($0.3795$) & $0.354668$ (exact Thm.~\ref{thm:sa4-h3}) & \textbf{43.65\%} & $56$ \\
+$\SA_5(H_3)$ & $12/43$ ($0.2791$) & --- (none) & $0.354668$ (via mono) & 1st window & mono \\
+$\SA_3(H_4)$ ($W{=}12$) & $39/73$ ($0.5342$) & $2589/4642$ ($0.5577$) & $49818634/91617835$ ($0.5438$) & \textbf{59.47\%} & \textbf{0 (exact)} \\
+$\SA_4(H_4)$ & $63/136$ ($0.4632$) & --- (none) & $49818634/91617835$ ($0.5438$) & 1st window & mono \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\section{Generalized \texorpdfstring{$k$}{k}-AP F\o lner Engine and Balanced-Tree Trie Architecture}
+
+\subsection{Generalized \texttt{dropKAP} Reduction and Prime-Dilation Averaging}
+
+Given a finite list of dilation multipliers $\mathcal{M} = [m_1, \dots, m_L]$ (specifically $[2,3,5,7]$ for $W=10$ and $[2,3,5,7,11]$ for $W=12$) and a finite list of signed dual templates $(w, a, d, I, J)$ supported inside $[0, W]$ with $|I| + |J| \le r$, each template represents the non-negative lifted $k$-AP constraint
+\[
+  E_{a,d,I,J}(y) \;=\; (k - 1)\,\mathrm{saAtom}(y, I, J) \;-\; \sum_{t=0}^{k-1} \mathrm{saAtomMulX}(y, I, J, a + td) \;\ge\; 0
+\]
+translated by $s \in [0, N)$ and dilated by every $q \in \mathcal{M}$. Summing over all shifts $s$ and dilations $q \in \mathcal{M}$ produces a linear combination of translation-invariant normalized pattern moments $y(s + P)$, where $P \subseteq \N$ is a sorted finite offset pattern normalized so $\min P = 0$.
+
+To turn this identity into an upper bound on $\sum_i y([i])$ without explicit constraints on high-order moments, every non-empty pattern $P$ with negative net coefficient $c_P < 0$ is dropped (bounded above by $0$ via $y(s + P) \ge 0$ when $|P| \le r + 1$), while every pattern $P$ with positive net coefficient $c_P > 0$ and $|P| \ge 2$ must be absorbed into non-negative \texttt{saAtom} cones or paid for via a bounded boundary cost. In \texttt{SAHierarchy/FolnerEngine.lean}, we generalize the elementary \texttt{dropKAP} lemma to \emph{arbitrary} progression lengths $k \ge 2$ and round depths $r \ge k - 1$ (handling both $H_3$ at $r = 4$ and $H_4$ at $r = 3$ in a single unified soundness theorem \texttt{folner\_cert\_sound\_sym}).
+
+Remarkably, our width-$12$ dual for $\SA_3(H_4)$ ($200$ templates, $77$ unique normalized patterns, prime dilations $[2,3,5,7,11]$) achieves \texttt{neg\_groups = 0}: every single positive-weight higher-order pattern cancels identically, leaving zero negative residual patterns and yielding the exact ratio $c_0 / \mathrm{den}_{\mathrm{raw}} = 597{,}823{,}608 / 1{,}099{,}414{,}020 = 49{,}818{,}634 / 91{,}617{,}835$.
+
+\subsection{Solving Kernel Stack Depth via Depth-10 Balanced Binary Trees (\texttt{PatTrie.merge})}
+
+A critical technical obstacle in formally checking width-$12$ Round-$4$ certificates (up to $212$ templates expanding across $5$ prime dilations into $105$ distinct patterns with $16$-digit integer weights up to $1.28 \times 10^{15}$) inside Lean's pure kernel---and especially inside external Rust verifiers such as \texttt{nanoda\_bin}, which runs with a $1\,\mathrm{MiB}$ default thread stack on Windows---is linear list recursion depth. Naive left-fold insertion over $212$ templates and $105$ patterns produces $> 2{,}000$ nested stack frames during kernel whnf reduction, triggering \texttt{maxRecDepth} exhaustion and external-verifier stack overflow.
+
+We eliminate this bottleneck structurally in \texttt{SAHierarchy/FolnerEngine.lean} using balanced divide-and-conquer binary trees of fixed recursion fuel $10$ (handling up to $2^{10} = 1{,}024$ items at maximum stack depth $\le 25$):
+\begin{itemize}
+  \item \texttt{PatTrie.merge}: associative, commutative coefficient-wise merger of two pattern tries, proved to preserve exact pattern evaluations (\texttt{PatTrie.eval\_merge}).
+  \item \texttt{addTemplatesTree}, \texttt{negPatListTree}, \texttt{checkAndCostTree}, and \texttt{allTree}: split every template/pattern list at its midpoint via \texttt{splitAtHalf} and recurse down depth $\le 10$, proved identically equivalent to sequential folding (\texttt{addTemplatesTree\_eq}, \texttt{allTree\_true\_iff}).
+\end{itemize}
+This architectural redesign keeps every certificate check pure \texttt{decide} (zero \texttt{native\_decide}) while compiling cleanly in Lean~4.35.0 and clearing all external kernel verifiers.
+
+\subsection{General All-\texorpdfstring{$(k,r)$}{(k,r)} Rook-Board Lower Bounds (\texttt{SAHierarchy/Core.lean})}
+
+For arbitrary $k \ge 2$ and $r \ge 0$, define the rook-board recurrence
+\[
+  R(0, n) = 1, \qquad R(m, 0) = 1, \qquad R(m+1, n+1) = R(m+1, n) + (m+1)\,R(m, n),
+\]
+and set $D_{k,r} := R(k-1, r+1)$ and $y_{k,r}(S) := (k-1)_{|S|}\,R(k-1-|S|, r+1-|S|)$ for $|S| \le \min(k-1, r+1)$ (and $0$ otherwise), where $(m)_t = m(m-1)\cdots(m-t+1)$ is the falling factorial. In \texttt{SAHierarchy/Core.lean}, we prove unconditionally for \emph{all} $k \ge 2$, $r \ge 0$, and $N \in \N$ (\texttt{rook\_sa\_lower\_all\_k\_r}) that $y_{k,r}$ is $\mathrm{SARoundSymFeasible}(k, r, N, D_{k,r}, y_{k,r})$ with singleton value
+\[
+  \frac{y_{k,r}([i])}{D_{k,r}} \;=\; \frac{(k-1)\,R(k-2, r)}{R(k-1, r+1)}.
+\]
+Instantiating $(k,r) = (3,5)$ gives $2 \cdot R(1,5) / R(2,6) = 12/43$, and instantiating $(k,r) = (4,4)$ gives $3 \cdot R(2,4) / R(3,5) = 63/136$ (confirming $R(2,4) = 21$, $3 \cdot 21 = 63$, $R(3,5) = 136$). Combined with \texttt{SARoundSymFeasible.mono\_round} ($r_1 \le r_2 \implies \SA_{r_2}(H_k) \le \SA_{r_1}(H_k)$), this yields Theorem~\ref{thm:windows}.
+
+\section{Lean 4 Verification Architecture and Multi-Kernel Audit}
+
+The entire proof suite (\texttt{04\_SA3\_\allowbreak and\_BoundedDiff/}) compiles in zero-Mathlib Lean~4.35.0 (\texttt{autoImplicit = false}, Palomar \texttt{module} headers) with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard axioms only. Five of the six Palomar targets depend strictly on \texttt{[propext, Classical.choice, Quot.sound]}; \texttt{sa\_world\_records\_\allowbreak strict\_separation} depends on \emph{zero axioms}.
+
+\FloatBarrier
+\begin{table}[htbp]
+\centering
+\caption{Independent multi-kernel verification summary for Pillar~4 (\texttt{04\_SA3\_and\_BoundedDiff}, 6/6 Palomar targets).}
+\label{tab:six-kernel-p4}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Verifier / Audit Stage & Scope & Status & Time (s) \\
+\midrule
+1. Lean 4.35.0 (\texttt{lake build}) & \texttt{SAHierarchy}, \texttt{Solution}, \texttt{VerifyAxioms} & PASS & 0.31 \\
+1b. Verbatim \texttt{\#print axioms} & Strictly $\subseteq$ \texttt{[propext, Classical.choice, Quot.sound]} & PASS & 0.81 \\
+Static Hygiene Scan & Zero banned tokens / zero custom axioms & PASS & 0.00 \\
+2. \texttt{leanchecker --fresh} & Fresh kernel re-check of \texttt{Solution} & PASS & 123.49 \\
+3. \texttt{leanchecker-paranoid} & Paranoid fresh re-check of \texttt{Solution} & PASS & 135.83 \\
+4. \texttt{lean4lean --fresh} & Incompat.\ header on 4.35.0 \texttt{module} \texttt{.olean} & N/A & 0.91 \\
+5a. \texttt{leanexport} & Full export of \texttt{Solution} ($356.7\,\mathrm{MB}$) & PASS & 20.49 \\
+5b. \texttt{con-leche --verified} & Independent Rocq-extracted kernel ($58{,}795$ decls) & PASS & 68.45 \\
+6. \texttt{con-ron --verified} & Independent Rust kernel ($58{,}795$ decls) & PASS & 39.84 \\
+7. \texttt{nanoda\_bin} & Independent Rust kernel ($60{,}238$ decls) & PASS & 117.25 \\
+8. Palomar Signature Match & Byte-exact \texttt{Challenge.lean} vs.\ \texttt{Solution.lean} & 6/6 PASS & 0.00 \\
+9. Live Negative Tamper Test & False Rook bound $12/43 > 1/3$ rejected by kernel & PASS & 0.00 \\
+10. Exact Python Oracle & Exact rational dual verification + Rook recurrence & 4/4 PASS & $<$1.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\section{Honest Verification Boundaries and Limitations}
+
+\begin{enumerate}
+  \item \emph{Asymptotic Sherali--Adams relaxations vs.\ Erd\H{o}s Problem \#142.} Our theorems prove exact, unconditional upper and lower bounds on fixed-round Sherali--Adams linear relaxations $\SA_r(H_k)$ (which remain bounded away from $0$ for every fixed $r$, since $\mathrm{rookNum}(k,r)/\mathrm{rookD}(k,r) > 0$). Erd\H{o}s Problem~\#142 on the integer asymptotic formula for $r_k(N)$ remains open.
+  \item \emph{Upper bounds at $\SA_5(H_3)$ and $\SA_4(H_4)$.} Our upper endpoints for $\SA_5(H_3)$ and $\SA_4(H_4)$ are inherited via round monotonicity from our new $\SA_4(H_3)$ and $\SA_3(H_4)$ world records; solving dedicated round-$5$ $H_3$ and round-$4$ $H_4$ F\o lner duals directly is an immediate direction for further sharpening.
+  \item \emph{Third-party verifier compatibility.} Bundled \texttt{lean4lean} returns \texttt{incompatible header} on Lean~4.35.0 \texttt{module} \texttt{.olean} files and is recorded honestly as \texttt{N/A}; all five other independent kernel verifiers pass completely.
+\end{enumerate}
+
+\bibliographystyle{amsplain}
+\bibliography{refs}
+
+\end{document}
