@@ -23,7 +23,8 @@ jobs:
         run: |
           lake build
           lake env lean -DwarningAsError=true VerifyAxioms.lean
-          lake env leanchecker --fresh SAHierarchy Solution
+          lake env leanchecker --fresh SAHierarchy
+          lake env leanchecker --fresh Solution
 
       - name: Verify SHA-256 manifest
         run: sha256sum -c CHECKSUMS.sha256
