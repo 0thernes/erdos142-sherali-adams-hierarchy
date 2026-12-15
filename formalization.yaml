@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# yaml-language-server: \=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 # SPDX-License-Identifier: Apache-2.0
 version: v0.4
 project:
@@ -12,9 +12,13 @@ project:
     SA_4(H_4) in [63/136, 0.543766] via general all-(k,r) Rook-board lower bounds and round monotonicity.
     6 Palomar targets verified across five independent Lean 4.35.0 kernels.'
   authors:
-  - 'Alexander Stephen Donahue (ORCID: 0009-0006-8168-9648, GitHub: 0thernes)'
+  - name: Alexander Stephen Donahue
+    github: 0thernes
+    orcid: 0009-0006-8168-9648
   responsible_maintainers:
-  - Alexander Stephen Donahue (@0thernes)
+  - name: Alexander Stephen Donahue
+    github: 0thernes
+    orcid: 0009-0006-8168-9648
   license: Apache-2.0
 classification:
   arxiv:
