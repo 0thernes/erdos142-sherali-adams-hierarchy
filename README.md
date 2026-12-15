@@ -1,41 +1,28 @@
-# Pillar 4: Shattering Sherali-Adams Upper Bounds on k-AP Hypergraphs: SA_4(H_3) <= 0.354668, Exact Zero-Residue SA_3(H_4) <= 49818634/91617835, and First Certified Windows for SA_5(H_3) and SA_4(H_4)
+# Certified Round-3, Round-4, and Round-5 Sherali–Adams Hierarchy Bounds for 3-AP and 4-AP Hypergraphs in Zero-Mathlib Lean 4
 
 - **Author:** Alexander Stephen Donahue (Independent Researcher, Spokane, Washington, USA)
 - **ORCID:** [0009-0006-8168-9648](https://orcid.org/0009-0006-8168-9648) · **GitHub:** [https://github.com/0thernes](https://github.com/0thernes) · **Email:** `0_0@0thernes.art`
-- **Version:** `v1.0.0` (2026-12-14) · **Status:** *Not peer reviewed*
-- **Licenses:** Code (`*.lean`, `*.py`, `*.cpp`) under **Apache-2.0** (`LICENSE`); manuscript and docs under **CC-BY-4.0** (`LICENSE-DOCS`).
+- **Release Version:** `v1.0.0` (Zenodo DOI [`10.5281/zenodo.25225189`](https://doi.org/10.5281/zenodo.25225189) · SWHID `swh:1:snp:1c504cb94b704f21389b7f7863ca70778e4a46e6`) · **Status:** *Not peer reviewed*
+- **License:** **Apache-2.0** (`LICENSE` governs the entire repository snapshot, including code, documentation, and included manuscript files).
 
-## Executive Summary
+## Scope & Selected Palomar Targets (`comparator.json`, 6 declarations)
 
-Zero-Mathlib Lean 4.35.0 generalized k-AP Folner dual engine with depth-<=25 balanced binary-tree PatTrie.merge proving: SA_4(H_3) <= 4/11 (W=10); new global record SA_4(H_3) <= 1433356432890/4041408290909 ~= 0.354668 (W=12, slashing 43.65% of remaining gap vs 63/166); new global record SA_3(H_4) <= 49818634/91617835 ~= 0.543766 (W=12, exact 0 negative residue groups, slashing 59.47% of remaining gap vs 2589/4642); and world-first certified windows SA_5(H_3) in [12/43, 0.354668] and SA_4(H_4) in [63/136, 0.543766] via general all-(k,r) Rook-board lower bounds and round monotonicity.
+All six selected declarations in `Challenge.lean` / `Solution.lean` are proved unconditionally in zero-Mathlib Lean `4.35.0` for symmetric round-`r` Sherali–Adams LP relaxations (`SARoundSymFeasible k r N D y`) of the `k`-term arithmetic progression hypergraph on `[0, N)`, using a generalized Følner dual verifier (`PatTrie.merge`) and exact Rook-board primal feasible pseudo-distributions (`rookY`):
 
-## Deliverables
+1. `sa4_H3_upper_4_over_11`: Asymptotic upper bound `SA_4(H_3) ≤ 4/11 ≈ 0.363636` (window width `W = 10`).
+2. `sa4_H3_world_record_W12`: Asymptotic upper bound `SA_4(H_3) ≤ 1433356432890 / 4041408290909 ≈ 0.354668` (window width `W = 12`).
+3. `sa5_H3_first_certified_window`: Two-sided certified asymptotic window `SA_5(H_3) ∈ [12/43, 1433356432890 / 4041408290909]` (`≈ [0.279070, 0.354668]`), combining the exact Rook-board primal feasible construction for every `N` with round monotonicity.
+4. `sa3_H4_world_record_W12`: Asymptotic upper bound `SA_3(H_4) ≤ 49818634 / 91617835 ≈ 0.543766` (window width `W = 12`, exact zero negative residue groups).
+5. `sa4_H4_first_certified_window`: Two-sided certified asymptotic window `SA_4(H_4) ∈ [63/136, 49818634 / 91617835]` (`≈ [0.463235, 0.543766]`).
+6. `sa_world_records_strict_separation`: Exact integer inequalities verifying strict numerical ordering `1433356432890 / 4041408290909 < 4/11 < 63/166`, `49818634 / 91617835 < 2589/4642`, and the Rook-board ratios `12/43` and `63/136`.
 
-- **AMS-LaTeX White Paper:** `paper/main.pdf` (source: `paper/main.tex`, `paper/refs.bib`, arXiv bundle: `paper/arxiv_submission.tar.gz`)
-- **Isolated Palomar Statement File:** `Challenge.lean` (6 targets in `SAHierarchy.Palomar`)
-- **Complete Proof & Axiom Audit:** `Solution.lean`, `VerifyAxioms.lean`, `SAHierarchy/`, `comparator.json`, `formalization.yaml`
-- **Verification Receipts:** `audit_artifacts/six_kernel_report.json`, `audit_artifacts/oracle_report.json`
-- **Integrity & Release Docs:** `STATEMENT_FIDELITY.md`, `CLAIMS.md`, `LIMITATIONS.md`, `REPLICATION.md`, `CITATION.cff`, `CHECKSUMS.sha256`
+*(Numerical comparisons against `63/166` and `2589/4642` refer to prior rational dual baselines within the author's `erdos-142-atlas` Sherali–Adams benchmarks; `sa_world_records_strict_separation` certifies the exact arithmetic inequalities.)*
 
-## Verbatim Multi-Kernel Verification Summary
+## Verification Summary (Local Self-Assessment)
 
-| Verification Stage | Status | Exit Code | Time (s) |
-| :--- | :---: | :---: | :---: |
-| 1. Primary Lean 4.35.0 kernel (lake build) | PASS | `0` | 0.31 |
-| 1b. Verbatim #print axioms audit (lean VerifyAxioms.lean) | PASS | `0` | 0.81 |
-| Axiom Policy Audit (<= [propext, Classical.choice, Quot.sound]) | PASS | `0` | 0.00 |
-| Static Hygiene Scan | PASS | `0` | 0.00 |
-| 2. leanchecker --fresh Solution | PASS | `0` | 123.49 |
-| 3. leanchecker-paranoid --fresh Solution | PASS | `0` | 135.83 |
-| 4. lean4lean --fresh Solution | N/A (4.35.0 module header) | `1` | 0.91 |
-| 5a. leanexport Solution | PASS | `0` | 20.49 |
-| 5b. con-leche --verified Solution.export | PASS | `0` | 68.45 |
-| 6. con-ron --verified Solution.export | PASS | `0` | 39.84 |
-| 7. nanoda_bin Solution.export | PASS | `0` | 117.25 |
-| Challenge/Solution Exact Signature Match | PASS | `0` | 0.00 |
-| Negative Tamper Test (False Bound Rejected) | PASS | `1` | 0.00 |
+- **Lean 4.35.0 & Multi-Kernel Self-Assessment:** Verified locally with primary Lean `4.35.0` (`lake build`), two Lean checker modes (`leanchecker --fresh`, `leanchecker-paranoid --fresh`), three independent external kernel implementations (`con-leche --verified`, `con-ron --verified`, `nanoda_bin`; bundled `lean4lean` N/A on Lean `4.35.0` `module` `.olean` files), exact Challenge/Solution kernel constant parity, negative tamper rejection, and an exact Python oracle (`audit_artifacts/`).
+- **Axioms:** `sa_world_records_strict_separation` depends on zero axioms; the five Sherali–Adams hierarchy theorems depend strictly on `[propext, Classical.choice, Quot.sound]`, with zero `sorry`, zero `admit`, zero `native_decide`, and zero custom axioms.
 
 ## Honest Boundary Notice
 
-- **Erdos Problem #142 remains OPEN.** See `CLAIMS.md` and `LIMITATIONS.md` for full scope and verification boundaries.
-- AI-assisted research and formalization disclosure is included in `LIMITATIONS.md` and the manuscript acknowledgments.
+- **Erdős Problem #142 remains OPEN.** This repository is an unrefereed research formalization produced with disclosed AI assistance under human direction. See `CLAIMS.md` and `LIMITATIONS.md`.

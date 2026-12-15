@@ -10,7 +10,7 @@ zero `sorry`, zero `admit`, zero `native_decide`, standard axioms only.
 -/
 module
 
-import SAHierarchy
+public import SAHierarchy
 
 @[expose] public section
 

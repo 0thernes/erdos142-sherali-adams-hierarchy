@@ -75,7 +75,7 @@ theorem sa4_H3_upper_4_over_11 :
               (4 * (m : Int) + 11) * (N : Int) * (D : Int) := by
   sorry
 
-/-- Target 2: **WORLD RECORD** `SA_4(H_3) <= 1433356432890 / 4041408290909 ≈ 0.354668` (width `W = 12`, `-43.6%` gap slash!). -/
+/-- Target 2: `SA_4(H_3) <= 1433356432890 / 4041408290909 ≈ 0.354668` (width `W = 12`, `-43.6%` gap slash!). -/
 theorem sa4_H3_world_record_W12 :
     ∀ m : Nat, 1 ≤ m →
       ∃ N₀ : Nat, ∀ N : Nat, N₀ ≤ N →
@@ -85,7 +85,7 @@ theorem sa4_H3_world_record_W12 :
               ((1433356432890 : Int) * (m : Int) + (4041408290909 : Int)) * (N : Int) * (D : Int) := by
   sorry
 
-/-- Target 3: **WORLD-FIRST CERTIFIED `SA_5(H_3)` WINDOW** `[12/43, 1433356432890 / 4041408290909]`. -/
+/-- Target 3: Certified `SA_5(H_3)` window `[12/43, 1433356432890 / 4041408290909]`. -/
 theorem sa5_H3_first_certified_window :
     (∀ N : Nat, SARoundSymFeasible 3 5 N 43 (rookY 3 5) ∧
       sumR N (fun i => rookY 3 5 [i]) = 12 * (N : Int)) ∧
@@ -97,7 +97,7 @@ theorem sa5_H3_first_certified_window :
               ((1433356432890 : Int) * (m : Int) + (4041408290909 : Int)) * (N : Int) * (D : Int)) := by
   sorry
 
-/-- Target 4: **WORLD RECORD** `SA_3(H_4) <= 49818634 / 91617835 ≈ 0.543766` (width `W = 12`, exact 0-residue, `-59.5%` gap slash!). -/
+/-- Target 4: `SA_3(H_4) <= 49818634 / 91617835 ≈ 0.543766` (width `W = 12`, exact 0-residue, `-59.5%` gap slash!). -/
 theorem sa3_H4_world_record_W12 :
     ∀ m : Nat, 1 ≤ m →
       ∃ N₀ : Nat, ∀ N : Nat, N₀ ≤ N →
@@ -107,7 +107,7 @@ theorem sa3_H4_world_record_W12 :
               ((49818634 : Int) * (m : Int) + (91617835 : Int)) * (N : Int) * (D : Int) := by
   sorry
 
-/-- Target 5: **WORLD-FIRST CERTIFIED `SA_4(H_4)` WINDOW** `[63/136, 49818634 / 91617835]`. -/
+/-- Target 5: Certified `SA_4(H_4)` window `[63/136, 49818634 / 91617835]`. -/
 theorem sa4_H4_first_certified_window :
     (∀ N : Nat, SARoundSymFeasible 4 4 N 136 (rookY 4 4) ∧
       sumR N (fun i => rookY 4 4 [i]) = 63 * (N : Int)) ∧
