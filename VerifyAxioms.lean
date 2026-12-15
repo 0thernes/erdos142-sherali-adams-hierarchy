@@ -6,7 +6,11 @@ ORCID: 0009-0006-8168-9648
 
 Verbatim `#print axioms` audit for Pillar 4 (`04_SA3_and_BoundedDiff`).
 -/
-import Solution
+module
+
+public import Solution
+
+@[expose] public section
 
 #print axioms SAHierarchy.Palomar.sa4_H3_upper_4_over_11
 #print axioms SAHierarchy.Palomar.sa4_H3_world_record_W12
