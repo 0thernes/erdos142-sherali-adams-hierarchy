@@ -18,6 +18,14 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check tracked file coverage and SHA-256 before building
+        shell: bash
+        run: |
+          set -euo pipefail
+          git ls-files -z -- ':!CHECKSUMS.sha256' | LC_ALL=C sort -z | xargs -0 -r sha256sum -- > "$RUNNER_TEMP/tracked.sha256"
+          diff -u CHECKSUMS.sha256 "$RUNNER_TEMP/tracked.sha256"
+          sha256sum --strict --check CHECKSUMS.sha256
+
       - name: Install elan and Lean 4.35.0
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
@@ -31,6 +39,3 @@ jobs:
           python3 -B scripts/check_dependencies.py
           lake env leanchecker --fresh SAHierarchy
           lake env leanchecker --fresh Solution
-
-      - name: Verify SHA-256 manifest
-        run: sha256sum -c CHECKSUMS.sha256
