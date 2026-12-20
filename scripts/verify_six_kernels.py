@@ -1,208 +1,178 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Alexander Stephen Donahue
-"""
-Six-Kernel Independent Verification Suite + Verbatim Axiom Audit + Negative Tamper Test
-for Pillar 4 (`04_SA3_and_BoundedDiff`).
-"""
-
+"""Recheck Solution using the repository toolchain. The filename is historical."""
+import argparse
+import hashlib
 import json
-import os
-import pathlib
+from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
-import time
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-TOOLCHAIN_BIN = pathlib.Path(r"C:\Users\Alexa\.elan\toolchains\leanprover--lean4---v4.35.0\bin")
-ELAN_BIN = pathlib.Path(r"C:\Users\Alexa\.elan\bin")
-LEAN_PATH = str(ROOT / ".lake" / "build" / "lib" / "lean")
+import check_dependencies as deps
 
-ENV = os.environ.copy()
-ENV["PATH"] = f"{TOOLCHAIN_BIN};{ELAN_BIN};" + ENV.get("PATH", "")
-ENV["LEAN_PATH"] = LEAN_PATH
-
-RESULTS = []
-ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+ROOT = Path(__file__).resolve().parents[1]
+MODULE = "SAHierarchy"
+FALSE = "SAHierarchy.rookNum 3 5 * 3 > SAHierarchy.rookD 3 5"
+TRUE = FALSE.replace(" > ", " ≤ ")
+OUT = ROOT / ".lake" / "verification"
 
 
-def run_step(name, cmd, cwd=ROOT, timeout=600, env=ENV, stdout_file=None):
-    t0 = time.time()
-    print(f"\n=== [{name}] ===", flush=True)
-    print("CMD:", " ".join(str(c) for c in cmd), flush=True)
-    if stdout_file is not None:
-        with open(stdout_file, "wb") as fh:
-            proc = subprocess.run(cmd, cwd=cwd, env=env, stdout=fh, stderr=subprocess.PIPE, timeout=timeout)
-        stderr_txt = proc.stderr.decode("utf-8", errors="replace")
-        stdout_txt = f"<written to {stdout_file} ({os.path.getsize(stdout_file)} bytes)>"
-    else:
-        proc = subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
-        stdout_txt = proc.stdout.decode("utf-8", errors="replace")
-        stderr_txt = proc.stderr.decode("utf-8", errors="replace")
-    dt = time.time() - t0
-    ok = (proc.returncode == 0)
-    print(f"EXIT={proc.returncode} ({dt:.2f}s)", flush=True)
-    if stdout_txt.strip():
-        print(stdout_txt[:2500], flush=True)
-    if stderr_txt.strip():
-        print("STDERR:", stderr_txt[:2000], flush=True)
-    RESULTS.append({"name": name, "ok": ok, "rc": proc.returncode, "seconds": round(dt, 2)})
-    return ok, stdout_txt, stderr_txt
+def check_rejection(process):
+    # In Lean 4.35.0 the diagnostic location, message and rejected proposition
+    # distinguish the intended proof failure from import and elaboration errors.
+    message = " ".join(process.stdout.split())
+    match = re.fullmatch(
+        r"<stdin>:2:[0-9]+: error: Tactic `decide` proved that the proposition "
+        + re.escape(FALSE) + " is false", message
+    )
+    if process.returncode != 1 or process.stderr.strip() or not match:
+        raise RuntimeError(f"unexpected negative control result: {process!r}")
 
 
-def main():
-    export_dir = ROOT / "audit_artifacts"
-    export_dir.mkdir(exist_ok=True)
-
-    # 1. Primary Lean 4.35.0 build
-    ok, _, _ = run_step("1. Primary Lean 4.35.0 kernel (lake build)",
-                        [str(ELAN_BIN / "lake.exe"), "build", "SAHierarchy", "Solution", "VerifyAxioms"])
-    assert ok, "Primary lake build failed"
-
-    # 1b. Verbatim `#print axioms` audit
-    ok, ax_out, _ = run_step("1b. Verbatim #print axioms audit (lean VerifyAxioms.lean)",
-                             [str(TOOLCHAIN_BIN / "lean.exe"), str(ROOT / "VerifyAxioms.lean")])
-    assert ok, "VerifyAxioms.lean failed"
-    (export_dir / "verify_axioms_output.txt").write_text(ax_out, encoding="utf-8")
-    ax_ok = True
-    for line in ax_out.splitlines():
-        m = re.search(r"depends on axioms:\s*\[([^\]]*)\]", line)
-        if m:
-            found = {tok.strip() for tok in m.group(1).split(",") if tok.strip()}
-            bad = found - ALLOWED_AXIOMS
-            if bad:
-                print(f"DISALLOWED AXIOMS: {bad} in line: {line}")
-                ax_ok = False
-    assert ax_ok, "Disallowed axioms detected!"
-    RESULTS.append({"name": "Axiom Policy Audit (<= [propext, Classical.choice, Quot.sound])",
-                    "ok": ax_ok, "rc": 0 if ax_ok else 1, "seconds": 0.0})
-
-    # Static hygiene scan on all proof files (excluding Challenge.lean)
-    banned = ["sorry", "admit", "native_decide", "bv_decide", "unsafe", "partial"]
-    proof_files = sorted(ROOT.glob("SAHierarchy/*.lean")) + [ROOT / "SAHierarchy.lean", ROOT / "Solution.lean"]
-    hygiene_ok = True
-    for pf in proof_files:
-        txt = pf.read_text(encoding="utf-8")
-        lines = []
-        in_block = False
-        for line in txt.splitlines():
-            s = line
-            if "/-" in s:
-                in_block = True
-            if not in_block:
-                s = s.split("--", 1)[0]
-                lines.append(s)
-            if "-/" in line:
-                in_block = False
-        code = "\n".join(lines)
-        for tok in banned:
-            if re.search(rf"\b{tok}\b", code):
-                print(f"HYGIENE VIOLATION: {tok!r} in {pf}")
-                hygiene_ok = False
-        for line in lines:
-            if line.lstrip().startswith("axiom "):
-                print(f"HYGIENE VIOLATION: custom axiom in {pf}: {line}")
-                hygiene_ok = False
-    print(f"\n=== [Static Hygiene Scan ({len(proof_files)} proof files)] === PASS={hygiene_ok}", flush=True)
-    RESULTS.append({"name": "Static Hygiene Scan", "ok": hygiene_ok, "rc": 0 if hygiene_ok else 1, "seconds": 0.0})
-    assert hygiene_ok
-
-    # 2. leanchecker --fresh
-    if (TOOLCHAIN_BIN / "leanchecker.exe").exists():
-        ok, _, _ = run_step("2. leanchecker --fresh Solution",
-                            [str(TOOLCHAIN_BIN / "leanchecker.exe"), "--fresh", "Solution"], timeout=600)
-        assert ok
-
-    # 3. leanchecker-paranoid --fresh
-    if (TOOLCHAIN_BIN / "leanchecker-paranoid.exe").exists():
-        ok, _, _ = run_step("3. leanchecker-paranoid --fresh Solution",
-                            [str(TOOLCHAIN_BIN / "leanchecker-paranoid.exe"), "--fresh", "Solution"], timeout=600)
-        assert ok
-
-    # 4. lean4lean (record honest status on Lean 4.35.0 module .olean)
-    if (TOOLCHAIN_BIN / "lean4lean.exe").exists():
-        ok, _, err = run_step("4. lean4lean --fresh Solution",
-                              [str(TOOLCHAIN_BIN / "lean4lean.exe"), "--fresh", "Solution"], timeout=300)
-        if not ok and "incompatible header" not in err:
-            assert ok, "lean4lean failed with unexpected error"
-
-    # 5. Export -> con-leche, con-ron, nanoda_bin
-    export_path = export_dir / "Solution.export"
-    if (TOOLCHAIN_BIN / "leanexport.exe").exists():
-        ok, _, _ = run_step("5a. leanexport Solution",
-                            [str(TOOLCHAIN_BIN / "leanexport.exe"), "Solution"],
-                            stdout_file=export_path, timeout=600)
-        assert ok
-
-        if (TOOLCHAIN_BIN / "con-leche.exe").exists():
-            ok, _, _ = run_step("5b. con-leche --verified Solution.export",
-                                [str(TOOLCHAIN_BIN / "con-leche.exe"), "--verified", str(export_path)],
-                                timeout=600)
-            assert ok
-
-        if (TOOLCHAIN_BIN / "con-ron.exe").exists():
-            ok, _, _ = run_step("6. con-ron --verified Solution.export",
-                                [str(TOOLCHAIN_BIN / "con-ron.exe"), "--verified", str(export_path)],
-                                timeout=600)
-            assert ok
-
-        if (TOOLCHAIN_BIN / "nanoda_bin.exe").exists():
-            cfg_path = export_dir / "nanoda_config.json"
-            cfg = {
-                "export_file_path": str(export_path),
-                "use_stdin": False,
-                "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
-                "unpermitted_axiom_hard_error": False,
-                "nat_extension": True,
-                "string_extension": True,
-                "print_success_message": True,
-            }
-            cfg_path.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
-            ok, _, _ = run_step("7. nanoda_bin Solution.export",
-                                [str(TOOLCHAIN_BIN / "nanoda_bin.exe"), str(cfg_path)],
-                                timeout=900)
-            assert ok
-
-    # 8. Challenge vs Solution byte-exact signature match
-    ch_txt = (ROOT / "Challenge.lean").read_text(encoding="utf-8")
-    sol_txt = (ROOT / "Solution.lean").read_text(encoding="utf-8")
-    comp = json.loads((ROOT / "comparator.json").read_text(encoding="utf-8"))
-    matched = 0
-    for full_name in comp["theorem_names"]:
-        short = full_name.split(".")[-1]
-        assert f"theorem {short}" in ch_txt, f"Missing {short} in Challenge.lean"
-        assert f"theorem {short}" in sol_txt, f"Missing {short} in Solution.lean"
-        ch_sig = ch_txt.split(f"theorem {short}", 1)[1].split(":=", 1)[0].strip()
-        sol_sig = sol_txt.split(f"theorem {short}", 1)[1].split(":=", 1)[0].strip()
-        assert ch_sig == sol_sig, f"Signature mismatch for {short}:\nCH:  {ch_sig}\nSOL: {sol_sig}"
-        matched += 1
-    print(f"\n=== [8. Challenge vs Solution Byte-Exact Signature Match] === {matched}/{len(comp['theorem_names'])} MATCHED!", flush=True)
-    RESULTS.append({"name": "Challenge/Solution Exact Signature Match", "ok": True, "rc": 0, "seconds": 0.0})
-
-    # 9. Live Negative Tamper Test
-    print("\n=== [9. Live Negative Tamper Test] ===", flush=True)
-    with tempfile.TemporaryDirectory() as td:
-        tamper = pathlib.Path(td) / "TamperTest.lean"
-        tamper.write_text(
-            "import SAHierarchy\n"
-            "theorem tampered_false_sa4 : SAHierarchy.rookNum 3 5 * 3 > SAHierarchy.rookD 3 5 := by decide\n",
-            encoding="utf-8",
+def check_controls():
+    for claim in (TRUE, FALSE):
+        p = subprocess.run(
+            ["lake", "env", "lean", "-DwarningAsError=true", "--stdin"],
+            input=f"import {MODULE}\nexample : {claim} := by decide\n",
+            encoding="utf-8", cwd=ROOT, capture_output=True, timeout=300,
         )
-        proc = subprocess.run([str(TOOLCHAIN_BIN / "lean.exe"), str(tamper)],
-                              env=ENV, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
-        tamper_rejected = (proc.returncode != 0)
-        print(f"Tampered false Rook bound (12/43 > 1/3) exit={proc.returncode} (expected != 0) -> REJECTED={tamper_rejected}", flush=True)
-        assert tamper_rejected, "CRITICAL: Lean accepted a false tampered theorem!"
-        RESULTS.append({"name": "Negative Tamper Test (False Bound Rejected)", "ok": True, "rc": proc.returncode, "seconds": 0.0})
+        if claim == TRUE:
+            if p.returncode or p.stdout.strip() or p.stderr.strip():
+                raise RuntimeError(f"positive control failed: {p!r}")
+        else:
+            check_rejection(p)
+    print("Positive comparison proved. Lean rejected the reversed comparison as false.", flush=True)
 
-    report_path = export_dir / "six_kernel_report.json"
-    report_path.write_text(json.dumps(RESULTS, indent=2), encoding="utf-8")
-    print("\n" + "=" * 60, flush=True)
-    print("ALL VERIFICATION CHECKS PASSED! Summary:", flush=True)
-    for r in RESULTS:
-        print(f"  [{'PASS' if r['ok'] else 'FAIL'}] {r['name']} ({r['seconds']}s)", flush=True)
+
+def code_only(s):
+    """Screen these proof sources, accounting for nested comments and strings."""
+    result = []
+    depth = i = 0
+    quoted = False
+    while i < len(s):
+        if quoted:
+            if s[i] == "\\":
+                i += 2
+                continue
+            if s[i] == '"':
+                quoted = False
+        elif s.startswith("/-", i):
+            depth += 1
+            result.append(" ")
+            i += 2
+            continue
+        elif depth and s.startswith("-/", i):
+            depth -= 1
+            i += 2
+            continue
+        elif not depth and s.startswith("--", i):
+            end = s.find("\n", i)
+            i = end if end >= 0 else len(s)
+            continue
+        elif not depth and s[i] == '"':
+            quoted = True
+            result.append(" ")
+        elif not depth or s[i] == "\n":
+            result.append(s[i])
+        i += 1
+    if quoted or depth:
+        raise ValueError("unterminated string or comment")
+    return "".join(result)
+
+
+def header(source, name):
+    # This is a textual regression test for these named declarations.
+    # It neither resolves local definitions nor compares kernel expressions.
+    start, = re.finditer(r"(?m)^theorem " + re.escape(name) + r"\b", source)
+    part = source[start.start():]
+    sig, sep, _ = part.partition(":=")
+    if not sep or re.search(r"\n(?:theorem|def|end)\b", sig):
+        raise ValueError(f"cannot locate the header for {name}")
+    return sig.strip()
+
+
+def check_sources():
+    proof = [ROOT / "Solution.lean", ROOT / (MODULE + ".lean"), *(ROOT / MODULE).rglob("*.lean")]
+    for filename in proof:
+        code = code_only(filename.read_text(encoding="utf-8"))
+        bad = re.search(r"\b(sorry|admit|native_decide|bv_decide|unsafe|partial|axiom)\b", code)
+        if bad:
+            raise ValueError(f"{filename.name} contains {bad[0]}")
+    challenge, solution = ((ROOT / name).read_text(encoding="utf-8")
+                           for name in ["Challenge.lean", "Solution.lean"])
+    for target in deps.TARGETS:
+        name = target.rsplit(".", 1)[1]
+        if header(challenge, name) != header(solution, name):
+            raise ValueError(f"header mismatch for {target}")
+    print(f"Screened {len(proof)} proof files and matched {len(deps.TARGETS)} textual headers.")
+
+
+def replay(mode, extra):
+    OUT.mkdir(parents=True, exist_ok=True)
+    record = OUT / "replay.json"
+    steps = []
+    result = {"mode": mode, "request_lean4lean": extra, "passed": False, "steps": steps}
+
+    def save():
+        record.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+
+    def run(name, command, **kwargs):
+        result["current"] = name
+        save()
+        print("Running", name, flush=True)
+        subprocess.run(command, cwd=ROOT, timeout=3600, check=True, **kwargs)
+        steps.append(name)
+
+    def lake(name, *args, **kwargs):
+        run(name, ["lake", "env", name, *args], **kwargs)
+
+    save()
+    result["current"] = "source checks"
+    save()
+    check_sources()
+    steps.append("source checks")
+    run("lake build", ["lake", "build"])
+    run("exact dependencies", [sys.executable, "-B", "scripts/check_dependencies.py"])
+    result["current"] = "paired controls"
+    save()
+    check_controls()
+    steps.append("paired controls")
+    for module in (MODULE, "Solution"):
+        run("leanchecker " + module, ["lake", "env", "leanchecker", "--fresh", module])
+    if mode == "extended":
+        lake("leanchecker-paranoid", "--fresh", "Solution")
+        with tempfile.TemporaryDirectory(dir=OUT) as tmp:
+            path = Path(tmp) / "Solution.export"
+            with path.open("wb") as stream:
+                lake("leanexport", "Solution", stdout=stream)
+            if not path.stat().st_size:
+                raise ValueError("empty export")
+            with path.open("rb") as stream:
+                result["export_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
+            for checker in ("con-leche", "con-ron"):
+                lake(checker, "--verified", str(path))
+            config = json.loads((ROOT / "audit_artifacts/nanoda_config.json").read_text(encoding="utf-8"))
+            if (config.get("unpermitted_axiom_hard_error") is not True
+                    or sorted(config["permitted_axioms"]) != sorted(deps.PERMITTED)
+                    or config.get("use_stdin") is not False):
+                raise ValueError("unexpected NanoDa policy")
+            config["export_file_path"] = str(path)
+            cfg = Path(tmp) / "nanoda.json"
+            cfg.write_text(json.dumps(config), encoding="utf-8")
+            lake("nanoda_bin", str(cfg))
+    if extra:
+        lake("lean4lean", "--fresh", "Solution")
+    result.update(passed=True, current=None)
+    save()
+    print(f"{mode} replay passed. See .lake/verification/replay.json for the steps run.")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--core", action="store_true", help="run Lean checks without external checkers")
+    parser.add_argument("--lean4lean", action="store_true", help="also require lean4lean to succeed")
+    args = parser.parse_args()
+    replay("core" if args.core else "extended", args.lean4lean)

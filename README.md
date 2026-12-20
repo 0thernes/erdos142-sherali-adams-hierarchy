@@ -1,5 +1,11 @@
 # Certified Round-3, Round-4, and Round-5 Sherali–Adams Hierarchy Bounds for 3-AP and 4-AP Hypergraphs in Zero-Mathlib Lean 4
 
+[Revised paper](paper/main.pdf) · [LaTeX](paper/main.tex) · [Reproduction guide](REPLICATION.md) · [Statement checks](STATEMENT_FIDELITY.md)
+
+The upper endpoints at levels five for triples and four for four-term progressions use monotonicity. Direct duals for those higher levels are separate questions.
+
+[CITATION.cff](CITATION.cff) and [VERSION](VERSION) identify the original 1.0.0 edition. The subsequent [software release v1.0.1](https://github.com/0thernes/erdos142-sherali-adams-hierarchy/releases/tag/v1.0.1) points to [commit ca7d34a535](https://github.com/0thernes/erdos142-sherali-adams-hierarchy/tree/ca7d34a5359994325f98c678741ad79761cf8664). The revised paper and replay checks on this branch postdate those tags. Include the commit you actually verified when reporting results.
+
 ## Verify the Lean dependencies
 
 Five comparator targets use `propext`, `Quot.sound` and `Classical.choice`. The strict-separation theorem uses no axioms.
@@ -11,6 +17,8 @@ lake build
 python3 -B scripts/test_dependencies.py
 python3 -B scripts/check_dependencies.py
 ```
+
+To run the complete Lean workflow including fresh kernel replay and the positive and negative controls, run `python3 -B scripts/verify_six_kernels.py --core`. The [replication guide](REPLICATION.md) describes the distinct scope of the extended run.
 
 The [checker](scripts/check_dependencies.py) requires one exact report for each of 6 declarations in [VerifyAxioms.lean](VerifyAxioms.lean), including the 6 targets in [comparator.json](comparator.json). It fails on a missing or repeated report, a changed dependency set or a failed Lean process. This checks dependencies of these named declarations. Statement comparison and the mathematical interpretation of the hypotheses require separate review.
 
@@ -34,7 +42,7 @@ All six selected declarations in `Challenge.lean` / `Solution.lean` are proved u
 
 ## Verification Summary (Local Self-Assessment)
 
-- **Lean 4.35.0 & Multi-Kernel Self-Assessment:** Verified locally with primary Lean `4.35.0` (`lake build`), two Lean checker modes (`leanchecker --fresh`, `leanchecker-paranoid --fresh`), three independent external kernel implementations (`con-leche --verified`, `con-ron --verified`, `nanoda_bin`; bundled `lean4lean` N/A on Lean `4.35.0` `module` `.olean` files), exact Challenge/Solution kernel constant parity, negative tamper rejection, and an exact Python oracle (`audit_artifacts/`).
+- [Historical verification record](audit_artifacts/six_kernel_report.json). The Lean build and the two checker modes use Lean's kernel. The archived runs also cover three external tools. The attempted `lean4lean` run failed to read the file header.
 - **Axioms:** `sa_world_records_strict_separation` depends on zero axioms; the five Sherali–Adams hierarchy theorems depend strictly on `[propext, Classical.choice, Quot.sound]`, with zero `sorry`, zero `admit`, zero `native_decide`, and zero custom axioms.
 
 ## Honest Boundary Notice

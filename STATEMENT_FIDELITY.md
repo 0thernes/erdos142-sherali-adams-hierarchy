@@ -5,24 +5,21 @@
 - **Version:** 1.0.0 (2026-12-14)
 - **Lean Toolchain:** Lean `4.35.0` (zero Mathlib, `autoImplicit = false`, Palomar `module` headers)
 
-## Isolated Palomar Specification
+## What is compared
 
-All 6 headline theorems are declared in the zero-import file `Challenge.lean`
-using completely self-contained definitions (no external imports, no implicit axioms,
-no division-by-zero junk values, no empty-set vacuity) and proved byte-for-byte with
-matching type signatures in `Solution.lean`.
+`Challenge.lean` declares the target statements with placeholder proofs. `Solution.lean` supplies proof terms. The local script compares each listed theorem header through the text preceding the first `:=`, after trimming outer whitespace. This is a textual regression check for the current syntax. It does not compare the definitions used by the two files or prove equivalence of elaborated statements.
 
 | # | Fully Qualified Target Name | Signature Match | Axiom Boundary |
 | :---: | :--- | :--- | :--- |
-| 1 | `SAHierarchy.Palomar.sa4_H3_upper_4_over_11` | `Challenge.lean` == `Solution.lean` (byte-exact) | Standard axioms only (`<= [propext, Classical.choice, Quot.sound]`) |
-| 2 | `SAHierarchy.Palomar.sa4_H3_world_record_W12` | `Challenge.lean` == `Solution.lean` (byte-exact) | Standard axioms only (`<= [propext, Classical.choice, Quot.sound]`) |
-| 3 | `SAHierarchy.Palomar.sa5_H3_first_certified_window` | `Challenge.lean` == `Solution.lean` (byte-exact) | Standard axioms only (`<= [propext, Classical.choice, Quot.sound]`) |
-| 4 | `SAHierarchy.Palomar.sa3_H4_world_record_W12` | `Challenge.lean` == `Solution.lean` (byte-exact) | Standard axioms only (`<= [propext, Classical.choice, Quot.sound]`) |
-| 5 | `SAHierarchy.Palomar.sa4_H4_first_certified_window` | `Challenge.lean` == `Solution.lean` (byte-exact) | Standard axioms only (`<= [propext, Classical.choice, Quot.sound]`) |
-| 6 | `SAHierarchy.Palomar.sa_world_records_strict_separation` | `Challenge.lean` == `Solution.lean` (byte-exact) | Standard axioms only (`<= [propext, Classical.choice, Quot.sound]`) |
+| 1 | `SAHierarchy.Palomar.sa4_H3_upper_4_over_11` | Matching header text | `propext`, `Classical.choice`, `Quot.sound` |
+| 2 | `SAHierarchy.Palomar.sa4_H3_world_record_W12` | Matching header text | `propext`, `Classical.choice`, `Quot.sound` |
+| 3 | `SAHierarchy.Palomar.sa5_H3_first_certified_window` | Matching header text | `propext`, `Classical.choice`, `Quot.sound` |
+| 4 | `SAHierarchy.Palomar.sa3_H4_world_record_W12` | Matching header text | `propext`, `Classical.choice`, `Quot.sound` |
+| 5 | `SAHierarchy.Palomar.sa4_H4_first_certified_window` | Matching header text | `propext`, `Classical.choice`, `Quot.sound` |
+| 6 | `SAHierarchy.Palomar.sa_world_records_strict_separation` | Matching header text | No axioms |
 
-## Anti-Loophole Checklist
+## Reproducible checks
 
-- Zero `sorry`, `admit`, `native_decide`, `decide +native`, `bv_decide`, `partial`, `unsafe`, or custom `axiom` declarations in any proof file (intentional `by sorry` appears exclusively in the isolated problem statement file `Challenge.lean`).
-- Exact signature parity between `Challenge.lean` and `Solution.lean` is checked automatically by `scripts/verify_six_kernels.py` (`6/6` PASS).
-- Live negative tamper test (mutating a theorem statement to a false bound and verifying Lean kernel rejection) is executed on every audit run (PASS).
+* [Dependency audit](scripts/check_dependencies.py) compares exact names and axiom sets in the live output from Lean.
+* [Source screen and paired comparisons](scripts/verify_six_kernels.py) examine proof files and run two short examples. The lexical screen is a diagnostic aid. The kernel checks remain essential.
+* [Tests](scripts/test_replay.py) reject missing tools, invalid proposition text, unexpected diagnostics and false positives from a stale success record.

@@ -16,6 +16,9 @@ from math import gcd
 import json
 import pathlib
 
+if not __debug__:
+    raise SystemExit("The numerical checks require assertions. Run without -O.")
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
@@ -151,8 +154,8 @@ def main():
         "SA3_H4_gap_slash_pct": round(100 * sa3_h4_gap_slash, 2),
     })
 
-    out_dir = ROOT / "audit_artifacts"
-    out_dir.mkdir(exist_ok=True)
+    out_dir = ROOT / ".lake" / "verification"
+    out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / "oracle_report.json"
     out_path.write_text(json.dumps({"pillar": "04_SA3_and_BoundedDiff", "checks": checks}, indent=2), encoding="utf-8")
     print(f"ORACLE VERIFICATION PASSED ({len(checks)}/4 checks)! SA4(H3) gap slashed by {100*sa4_gap_slash:.2f}%, SA3(H4) gap slashed by {100*sa3_h4_gap_slash:.2f}%!")

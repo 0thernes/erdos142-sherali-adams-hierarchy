@@ -34,8 +34,7 @@ jobs:
 
       - name: Build and verify Lean 4.35.0 proofs (zero Mathlib)
         run: |
-          lake build
           python3 -B scripts/test_dependencies.py
-          python3 -B scripts/check_dependencies.py
-          lake env leanchecker --fresh SAHierarchy
-          lake env leanchecker --fresh Solution
+          python3 -B -O scripts/test_replay.py
+          python3 -B scripts/oracle_verify.py
+          python3 -B scripts/verify_six_kernels.py --core

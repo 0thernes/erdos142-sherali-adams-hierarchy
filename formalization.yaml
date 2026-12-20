@@ -109,5 +109,5 @@ review:
   status: self-assessed
   notes: Not externally peer reviewed. Self-assessed locally with Lean 4.35.0, checker modes leanchecker
     --fresh and leanchecker-paranoid --fresh, three external kernel implementations (con-leche --verified,
-    con-ron --verified, nanoda_bin), exact Challenge/Solution kernel constant parity, and an exact Python
+    con-ron --verified, nanoda_bin), matching Challenge/Solution header text, and an exact Python
     oracle. Apache-2.0 governs the full repository snapshot.
