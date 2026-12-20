@@ -7,11 +7,16 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install elan and Lean 4.35.0
         run: |
@@ -22,7 +27,8 @@ jobs:
       - name: Build and verify Lean 4.35.0 proofs (zero Mathlib)
         run: |
           lake build
-          lake env lean -DwarningAsError=true VerifyAxioms.lean
+          python3 -B scripts/test_dependencies.py
+          python3 -B scripts/check_dependencies.py
           lake env leanchecker --fresh SAHierarchy
           lake env leanchecker --fresh Solution
 

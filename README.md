@@ -1,7 +1,21 @@
 # Certified Round-3, Round-4, and Round-5 Sherali–Adams Hierarchy Bounds for 3-AP and 4-AP Hypergraphs in Zero-Mathlib Lean 4
 
+## Verify the Lean dependencies
+
+Five comparator targets use `propext`, `Quot.sound` and `Classical.choice`. The strict-separation theorem uses no axioms.
+
+Run these commands from the repository root with Lean 4.35.0 and Python 3.11 or later.
+
+```sh
+lake build
+python3 -B scripts/test_dependencies.py
+python3 -B scripts/check_dependencies.py
+```
+
+The [checker](scripts/check_dependencies.py) requires one exact report for each of 6 declarations in [VerifyAxioms.lean](VerifyAxioms.lean), including the 6 targets in [comparator.json](comparator.json). It fails on a missing or repeated report, a changed dependency set or a failed Lean process. This checks dependencies of these named declarations. Statement comparison and the mathematical interpretation of the hypotheses require separate review.
+
 - **Author:** Alexander Stephen Donahue (Independent Researcher, Spokane, Washington, USA)
-- **ORCID:** [0009-0006-8168-9648](https://orcid.org/0009-0006-8168-9648) · **GitHub:** [https://github.com/0thernes](https://github.com/0thernes) · **Email:** `0_0@0thernes.art`
+- **ORCID:** [0009-0006-8168-9648](https://orcid.org/0009-0006-8168-9648) · [GitHub](https://github.com/0thernes)
 - **Release Version:** `v1.0.0` (Zenodo DOI [`10.5281/zenodo.25225189`](https://doi.org/10.5281/zenodo.25225189) · SWHID `swh:1:snp:1c504cb94b704f21389b7f7863ca70778e4a46e6`) · **Status:** *Not peer reviewed*
 - **License:** **Apache-2.0** (`LICENSE` governs the entire repository snapshot, including code, documentation, and included manuscript files).
 
